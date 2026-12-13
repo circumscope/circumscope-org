@@ -21,16 +21,16 @@ concurrency:
   queue: max
 jobs:
   source:
-    uses: circumscope/circumscope-sites/.github/workflows/resolve-source.yml@2ea186289165005ce0154a185847e6ced6102917
+    uses: circumscope/circumscope-sites/.github/workflows/resolve-source.yml@6320326c4f9d357d767ed71e9bd663c601904a22
     with:
       site: participate
       source_sha: ${{ inputs.source_sha || '' }}
       release_run_id: ${{ inputs.release_run_id || '' }}
-      automation_sha: 2ea186289165005ce0154a185847e6ced6102917
+      automation_sha: 6320326c4f9d357d767ed71e9bd663c601904a22
   publish:
     needs: source
     if: needs.source.outputs.deploy == 'true'
-    uses: circumscope/circumscope-sites/.github/workflows/pages.yml@2ea186289165005ce0154a185847e6ced6102917
+    uses: circumscope/circumscope-sites/.github/workflows/pages.yml@6320326c4f9d357d767ed71e9bd663c601904a22
     with:
       site: participate
       source_sha: ${{ needs.source.outputs.source_sha }}
