@@ -1,4 +1,5 @@
 name: Publish website
+run-name: ${{ inputs.release_run_id && format('Automatic release {0}', inputs.release_run_id) || 'Publish website' }}
 on:
   schedule:
     - cron: '7,22,37,52 * * * *'
@@ -8,6 +9,10 @@ on:
         description: 'Verified 40-character source commit; blank selects latest verified release'
         type: string
         required: false
+      release_run_id:
+        description: 'Source CI use only. Leave blank for a manual deployment.'
+        type: string
+        required: false
 permissions:
   contents: read
   actions: read
@@ -15,18 +20,19 @@ permissions:
   id-token: write
 concurrency:
   group: publish
-  cancel-in-progress: false
+  queue: max
 jobs:
   source:
-    uses: circumscope/circumscope-sites/.github/workflows/resolve-source.yml@10e937dd0f660bd3c70d9dd3cdc1c2d1f87898f1
+    uses: circumscope/circumscope-sites/.github/workflows/resolve-source.yml@2ea186289165005ce0154a185847e6ced6102917
     with:
       site: participate
       source_sha: ${{ inputs.source_sha || '' }}
-      automation_sha: 10e937dd0f660bd3c70d9dd3cdc1c2d1f87898f1
+      release_run_id: ${{ inputs.release_run_id || '' }}
+      automation_sha: 2ea186289165005ce0154a185847e6ced6102917
   publish:
     needs: source
     if: needs.source.outputs.deploy == 'true'
-    uses: circumscope/circumscope-sites/.github/workflows/pages.yml@10e937dd0f660bd3c70d9dd3cdc1c2d1f87898f1
+    uses: circumscope/circumscope-sites/.github/workflows/pages.yml@2ea186289165005ce0154a185847e6ced6102917
     with:
       site: participate
       source_sha: ${{ needs.source.outputs.source_sha }}
